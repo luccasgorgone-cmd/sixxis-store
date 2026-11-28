@@ -1,19 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import AvisoUltimasUnidades from './AvisoUltimasUnidades'
+import AvisoUltimasUnidades, { EXIBIR_CONTAGEM_LOTE_BF } from './AvisoUltimasUnidades'
 
 describe('AvisoUltimasUnidades', () => {
-  it('renderiza o saldo do lote no modo compacto do card', () => {
-    const html = renderToStaticMarkup(
-      <AvisoUltimasUnidades saldo={{ loteInicial: 12, restantes: 12 }} modo="card" />,
-    )
-
-    expect(html).toContain('Últimas 12 unidades do lote Black Friday')
-    expect(html).toContain('aria-live="polite"')
+  // Wind-down da Black Friday (28/11/2026, ordem do Luccas): a "contagem de
+  // produto" do lote promocional está DESLIGADA (EXIBIR_CONTAGEM_LOTE_BF=false).
+  // O componente não renderiza nada, mesmo com saldo cheio. O cupom
+  // BLACKFRIDAY10 e a promo de 2ª unidade seguem ativos por gates próprios.
+  it('está desligado no wind-down da BF', () => {
+    expect(EXIBIR_CONTAGEM_LOTE_BF).toBe(false)
   })
 
-  it('detalha os saldos por cor no card da Sixxis Life', () => {
-    const html = renderToStaticMarkup(
+  it('não renderiza a contagem quando desligado, mesmo com saldo cheio', () => {
+    expect(renderToStaticMarkup(
+      <AvisoUltimasUnidades saldo={{ loteInicial: 12, restantes: 12 }} modo="card" />,
+    )).toBe('')
+  })
+
+  it('não renderiza a contagem por cor quando desligado', () => {
+    expect(renderToStaticMarkup(
       <AvisoUltimasUnidades
         saldo={{ loteInicial: 24, restantes: 24 }}
         modo="card"
@@ -22,18 +27,7 @@ describe('AvisoUltimasUnidades', () => {
           { nome: 'Branca', estoquePromocional: { loteInicial: 10, restantes: 10 } },
         ]}
       />,
-    )
-
-    expect(html).toContain('Preta: 14')
-    expect(html).toContain('Branca: 10')
-  })
-
-  it('usa a mensagem singular na última unidade', () => {
-    const html = renderToStaticMarkup(
-      <AvisoUltimasUnidades saldo={{ loteInicial: 10, restantes: 1 }} />,
-    )
-
-    expect(html).toContain('Última unidade do lote Black Friday')
+    )).toBe('')
   })
 
   it('não renderiza alerta quando o lote acabou', () => {

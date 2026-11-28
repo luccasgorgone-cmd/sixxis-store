@@ -1,6 +1,20 @@
 import { Flame } from 'lucide-react'
 import { formatarAvisoUltimasUnidades, type SaldoLoteBF } from '../../lib/estoque-promocional-bf'
 
+/**
+ * Mestre de exibição da "contagem de unidades do lote promocional" (badge
+ * "Lote promocional — Últimas N unidades do lote Black Friday") na vitrine,
+ * PDP e modal de variação.
+ *
+ * DESLIGADO no wind-down da Black Friday (28/11/2026, ordem do Luccas): sai do
+ * ar só a CONTAGEM DE PRODUTO. O cupom BLACKFRIDAY10 e a promo de 2ª unidade
+ * continuam ativos (gates próprios em promoAtiva()/campanha-bf). Reversível:
+ * basta `true` para reexibir enquanto houver saldo e a promo estiver na janela.
+ * Tipado como `boolean` de propósito para não marcar o corpo como código morto
+ * no tsc.
+ */
+export const EXIBIR_CONTAGEM_LOTE_BF: boolean = false
+
 interface Props {
   saldo?: SaldoLoteBF | null
   variacoes?: Array<{ nome: string; estoquePromocional?: SaldoLoteBF | null }>
@@ -9,6 +23,7 @@ interface Props {
 }
 
 export default function AvisoUltimasUnidades({ saldo, variacoes, modo = 'detalhe', className = '' }: Props) {
+  if (!EXIBIR_CONTAGEM_LOTE_BF) return null
   if (!saldo || saldo.restantes <= 0) return null
 
   const compacto = modo === 'card'
