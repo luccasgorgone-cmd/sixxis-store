@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { groupBy } = vi.hoisted(() => ({ groupBy: vi.fn() }))
 vi.mock('@/lib/prisma', () => ({ prisma: { itemPedido: { groupBy } } }))
@@ -7,9 +7,22 @@ vi.mock('@/lib/pedido-status', () => ({
 }))
 
 import { buscarQuantidadesPagasLoteBF } from './estoque-promocional-bf.server'
+import { PROMO_BF } from './promo-segunda-unidade'
 
 describe('consulta de unidades pagas do lote BF', () => {
-  beforeEach(() => groupBy.mockReset())
+  // A consulta do lote só roda com a promo ligada (OFF em produção desde
+  // 30/11/2026). Forçamos ON + janela aberta (fim=null) para o teste provar o
+  // formato da query independentemente da data real em que ele roda.
+  const PROMO_ORIG = { ativa: PROMO_BF.ativa, fim: PROMO_BF.fim }
+  beforeEach(() => {
+    groupBy.mockReset()
+    PROMO_BF.ativa = true
+    PROMO_BF.fim = null
+  })
+  afterEach(() => {
+    PROMO_BF.ativa = PROMO_ORIG.ativa
+    PROMO_BF.fim = PROMO_ORIG.fim
+  })
 
   it('consulta só pedidos pagos da campanha e agrupa produto + variação', async () => {
     groupBy.mockResolvedValue([

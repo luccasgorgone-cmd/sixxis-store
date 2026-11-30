@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { simularDupla } from './dupla-bf'
+import { PROMO_BF } from './promo-segunda-unidade'
 
 const DURANTE = new Date('2026-11-25T12:00:00-03:00')
 const DEPOIS = new Date('2026-12-01T00:00:01-03:00')
@@ -8,6 +9,15 @@ const SX100 = { id: 'b', preco: 2750, sku: 'SX100', slug: 'sx100-trend' }
 const SX200P = { id: 'c', preco: 8600, sku: 'CLIM-SX200-PRIME', slug: 'sx200-prime' }
 
 describe('simularDupla', () => {
+  // A promo da 2ª unidade está DESLIGADA em produção (interruptor-mestre
+  // PROMO_BF.ativa=false, ordem Luccas 30/11/2026). Estes testes exercitam o
+  // caminho-ativo do cálculo, então forçam ativa=true só no setup e restauram
+  // depois. A JANELA não é tocada: o teste de fora-da-vigência (DEPOIS) segue
+  // retornando null pela data, não pelo interruptor.
+  const ATIVA_ORIG = PROMO_BF.ativa
+  beforeEach(() => { PROMO_BF.ativa = true })
+  afterEach(() => { PROMO_BF.ativa = ATIVA_ORIG })
+
   it('desconta 50% do menor valor em produtos diferentes', () => {
     expect(simularDupla(SX120, SX100, DURANTE)).toEqual({ desconto: 1375, totalCartao: 5475, totalPix: 5201.25 })
   })

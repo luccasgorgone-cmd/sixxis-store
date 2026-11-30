@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   LOTES_PROMOCIONAIS_BF,
   calcularEstoquePromocionalBF,
@@ -7,9 +7,18 @@ import {
   classificarVariacaoLote,
   formatarAvisoUltimasUnidades,
 } from './estoque-promocional-bf'
+import { PROMO_BF } from './promo-segunda-unidade'
 
 const DENTRO_BF = new Date('2026-11-27T12:00:00-03:00')
 const FORA_BF = new Date('2026-12-01T00:00:00-03:00')
+
+// O lote BF só existe quando a promo está ligada (interruptor-mestre). Em
+// produção ele está OFF (30/11/2026); aqui forçamos ON para exercitar a
+// matemática do lote. A janela real é mantida — os testes de vigência passam
+// datas DENTRO_BF/FORA_BF explícitas.
+const ATIVA_ORIG = PROMO_BF.ativa
+beforeEach(() => { PROMO_BF.ativa = true })
+afterEach(() => { PROMO_BF.ativa = ATIVA_ORIG })
 
 describe('configuração dos lotes Black Friday', () => {
   it('fixa as quantidades aprovadas por produto', () => {

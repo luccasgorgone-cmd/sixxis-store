@@ -60,7 +60,7 @@ export interface ConfigPromoBF {
 // Config única — editar aqui para go-live (flipar `ativa`, travar datas, e, se o
 // Luccas decidir, listar SKUs de margem baixa em `excluir`).
 export const PROMO_BF: ConfigPromoBF = {
-  ativa:              true,  // ← GO do Luccas (23/11/2026): "vai começar hoje a Black Friday"
+  ativa:              false, // ← DESLIGADA (ordem Luccas 30/11/2026): "tirar a promoção, deixar só os 10% do cupom". Interruptor-mestre OFF → promo 2ª unidade dormente (sem badge, sem desconto, sem seções BF).
   percentual:         50,
   inicio:             '2026-11-23T00:00:00-03:00', // começa hoje (GO do Luccas 23/11)
   fim:                '2026-11-30T23:59:59-03:00',  // Cyber Monday (default — confirmar fim com Luccas)

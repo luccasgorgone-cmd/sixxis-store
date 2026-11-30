@@ -89,14 +89,14 @@ export async function avaliarCupom(
   }
 
   // Cupom de unidade única (ex.: BLACKFRIDAY10): só vale com EXATAMENTE 1 unidade
-  // no carrinho. Isso o torna mutuamente exclusivo com a promo da 2ª unidade
-  // (que exige 2+). Quando totalUnidades não é informado (chamador legado), a
-  // regra é omitida — a barreira autoritativa (/api/pedidos) sempre informa.
+  // no carrinho (regra do próprio cupom, flag `unidadeUnica` no DB). Quando
+  // totalUnidades não é informado (chamador legado), a regra é omitida — a
+  // barreira autoritativa (/api/pedidos) sempre informa.
   if (cupom.unidadeUnica && totalUnidades != null && totalUnidades !== 1) {
     return {
       valido: false,
       motivo: 'CUPOM_UNIDADE_UNICA',
-      erro:   'Este cupom vale apenas na compra de 1 unidade e não acumula com a promoção da 2ª unidade.',
+      erro:   'Este cupom vale apenas na compra de 1 unidade.',
     }
   }
 
