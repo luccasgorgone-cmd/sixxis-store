@@ -180,11 +180,26 @@ export async function GET() {
     // Voltagem (110V/220V) usa preço base (preco null) → cai no item único.
     const variacoesPrecificadas = p.variacoes.filter((v) => v.preco != null)
 
+    // Imagens POR VARIAÇÃO (ex.: cor Branco/Preto): cada item de variação deve
+    // mostrar a foto da PRÓPRIA cor, não a capa global. Sem isso o anúncio do
+    // Preto sairia com a foto do Branco. Fallback: capa global do produto.
+    const imagensPorVariacao =
+      p.imagensPorVariacao && typeof p.imagensPorVariacao === 'object' && !Array.isArray(p.imagensPorVariacao)
+        ? (p.imagensPorVariacao as Record<string, unknown>)
+        : null
+
     if (variacoesPrecificadas.length > 0) {
       for (const v of p.variacoes) {
         const precoVar = v.preco != null ? Number(v.preco) : precoBase
+        const imgsVar = Array.isArray(imagensPorVariacao?.[v.nome])
+          ? (imagensPorVariacao![v.nome] as unknown[]).filter(
+              (u): u is string => typeof u === 'string' && u.length > 0,
+            )
+          : []
         itens.push({
           ...base,
+          imagem: imgsVar[0] ? urlAbsoluta(imgsVar[0]) : base.imagem,
+          imagensAdicionais: imgsVar.length > 1 ? imgsVar.slice(1, 11).map(urlAbsoluta) : base.imagensAdicionais,
           link: urlProdutoComVariacao(SITE_URL, p.slug, v.sku),
           id: v.sku,
           title: `${p.nome} — ${v.nome}`,
