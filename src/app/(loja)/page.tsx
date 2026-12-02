@@ -10,6 +10,7 @@ import BannerCarousel from '@/components/layout/BannerCarousel'
 import TrustBar from '@/components/layout/TrustBar'
 import AnnouncementBar from '@/components/layout/AnnouncementBar'
 import MaisVendidosCarrossel from '@/components/home/MaisVendidosCarrossel'
+import SecaoProdutos from '@/components/home/SecaoProdutos'
 import { PQ_SIXXIS_CARDS, PQ_SIXXIS_NUMS } from '@/lib/porque-sixxis-defaults'
 import { getPqSixxisIcon } from '@/lib/porque-sixxis-icons'
 import { DuvidasBlackFriday, OfertaDupla, SuporteSixxis } from '@/components/bf/BlocosHome'
@@ -26,14 +27,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
+// Segmentação dos climatizadores na home (ordem definida pelo Luccas).
+const CLIMA_COMERCIAL_SLUGS   = ['sx100-trend', 'sx120-prime', 'sx180-trend', 'sx200-trend', 'sx200-prime']
+const CLIMA_RESIDENCIAL_SLUGS = ['m45-trend', 'sx040', 'sx060-prime', 'sx070-trend']
+
 export default async function HomePage() {
   let banners:         Awaited<ReturnType<typeof prisma.banner.findMany>>  = []
   let produtosMostrar: Awaited<ReturnType<typeof prisma.produto.findMany>> = []
+  let comerciais:      Awaited<ReturnType<typeof prisma.produto.findMany>> = []
+  let residenciais:    Awaited<ReturnType<typeof prisma.produto.findMany>> = []
   let cfg:   Record<string, string> = {}
   let trust: Record<string, string> = {}
 
   try {
-    const [bannersDb, destaques, produtosGerais, configRows, trustRows, quantidadesPagas] = await Promise.all([
+    const [bannersDb, destaques, produtosGerais, configRows, trustRows, quantidadesPagas, climatizadoresDb] = await Promise.all([
       prisma.banner.findMany({ where: { ativo: true }, orderBy: { ordem: 'asc' } }),
       prisma.produtoDestaque.findMany({
         where: { secao: 'mais-vendidos' },
@@ -62,6 +69,10 @@ export default async function HomePage() {
         },
       }),
       buscarQuantidadesPagasLoteBF(),
+      prisma.produto.findMany({
+        where: { ativo: true, slug: { in: [...CLIMA_COMERCIAL_SLUGS, ...CLIMA_RESIDENCIAL_SLUGS] } },
+        include: { variacoes: { where: { ativo: true }, orderBy: { createdAt: 'asc' } } },
+      }),
     ])
 
     banners = bannersDb
@@ -71,6 +82,12 @@ export default async function HomePage() {
       ? destaques.map((d) => d.produto)
       : produtosGerais
     produtosMostrar = anexarSaldosLoteBF(produtosBase, quantidadesPagas)
+
+    // Climatizadores por segmento, na ordem pedida pelo Luccas (findMany não garante ordem).
+    const climatizadores = anexarSaldosLoteBF(climatizadoresDb, quantidadesPagas)
+    const porSlug = new Map(climatizadores.map((p) => [p.slug, p]))
+    comerciais   = CLIMA_COMERCIAL_SLUGS.flatMap((s) => { const p = porSlug.get(s); return p ? [p] : [] })
+    residenciais = CLIMA_RESIDENCIAL_SLUGS.flatMap((s) => { const p = porSlug.get(s); return p ? [p] : [] })
   } catch (error) {
     console.error('[HOME DB ERROR]', error)
   }
@@ -223,6 +240,26 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── 5. Climatizadores por segmento (Comercial acima de Residencial) ─ */}
+      {comerciais.length > 0 && (
+        <SecaoProdutos
+          titulo="Climatizadores Comerciais"
+          subtitulo="Alta vazão para galpões, lojas, quadras e grandes ambientes."
+          produtos={comerciais}
+          modo="carrossel"
+          verTodosHref="/produtos?categoria=climatizadores"
+        />
+      )}
+      {residenciais.length > 0 && (
+        <SecaoProdutos
+          titulo="Climatizadores Residenciais"
+          subtitulo="O tamanho certo para casa, quarto, escritório e apartamento."
+          produtos={residenciais}
+          modo="grid"
+          verTodosHref="/produtos?categoria=climatizadores"
+        />
+      )}
 
       <OfertaDupla />
 
