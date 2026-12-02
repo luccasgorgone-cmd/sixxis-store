@@ -12,11 +12,12 @@ describe('comunicação do cupom 10% (BLACKFRIDAY10)', () => {
     expect(CAMPANHA_CUPOM_BF.textoHeaderMobile).not.toMatch(/black ?friday|2ª un|50%/i)
   })
 
-  it('fica ativo de forma independente da promo da 2ª unidade e de qualquer janela de data', () => {
-    expect(campanhaCupomAtiva()).toBe(true)
-    // antes, durante e depois da antiga janela BF → sempre ativo (evergreen)
-    expect(campanhaCupomAtiva(new Date('2026-11-27T12:00:00-03:00'))).toBe(true)
-    expect(campanhaCupomAtiva(new Date('2026-12-01T00:00:01-03:00'))).toBe(true)
-    expect(campanhaCupomAtiva(new Date('2027-06-01T00:00:00-03:00'))).toBe(true)
+  it('está DESLIGADO (02/12/2026): cupom removido, banner fora do header em qualquer data', () => {
+    // ordem do Luccas: remover o cupom e tudo de Black Friday → ativa=false.
+    expect(CAMPANHA_CUPOM_BF.ativa).toBe(false)
+    expect(campanhaCupomAtiva()).toBe(false)
+    expect(campanhaCupomAtiva(new Date('2026-11-27T12:00:00-03:00'))).toBe(false)
+    expect(campanhaCupomAtiva(new Date('2026-12-01T00:00:01-03:00'))).toBe(false)
+    expect(campanhaCupomAtiva(new Date('2027-06-01T00:00:00-03:00'))).toBe(false)
   })
 })

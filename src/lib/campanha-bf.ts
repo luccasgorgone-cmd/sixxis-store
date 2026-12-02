@@ -9,7 +9,7 @@ export const CAMPANHA_CUPOM_BF = {
   codigo: 'BLACKFRIDAY10',
   percentual: 10,
   /** Liga/desliga o anúncio do cupom no header (independente da promo/janela). */
-  ativa: true,
+  ativa: false, // ← DESLIGADO (02/12/2026, ordem do Luccas: "remover o cupom e tudo de Black Friday"). Banner do BLACKFRIDAY10 sai do header; o cupom foi inativado no banco (Cupom.ativo=false).
   textoCurto: '10% OFF · BLACKFRIDAY10',
   detalhesHeader: 'em 1 produto elegível',
   textoHeaderMobile: '1 item elegível',
