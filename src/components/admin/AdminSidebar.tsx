@@ -98,6 +98,7 @@ export default function AdminSidebar({ mobileOpen = false, onMobileClose }: Prop
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoUrl, setLogoUrl] = useState('/logo-sixxis.png')
   const [aguardandoEnvio, setAguardandoEnvio] = useState(0)
+  const [parceirosNovos, setParceirosNovos] = useState(0)
 
   useEffect(() => {
     fetch('/api/admin/configuracoes')
@@ -118,6 +119,15 @@ export default function AdminSidebar({ mobileOpen = false, onMobileClose }: Prop
     fetch('/api/admin/pedidos/atencao', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d) setAguardandoEnvio(Number(d.aguardandoEnvio) || 0) })
+      .catch(() => {})
+  }, [pathname])
+
+  // Badge de atenção: solicitações de parceria com status "novo". Some quando
+  // o admin muda o status da solicitação. Atualiza a cada navegação.
+  useEffect(() => {
+    fetch('/api/admin/parceiros/novos', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) setParceirosNovos(Number(d.novos) || 0) })
       .catch(() => {})
   }, [pathname])
 
@@ -210,6 +220,12 @@ export default function AdminSidebar({ mobileOpen = false, onMobileClose }: Prop
                     {href === `${ADMIN_BASE}/pedidos` && aguardandoEnvio > 0 && (
                       <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
                         {aguardandoEnvio}
+                      </span>
+                    )}
+                    {/* Badge de atenção no item Parceiros */}
+                    {href === `${ADMIN_BASE}/parceiros` && parceirosNovos > 0 && (
+                      <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                        {parceirosNovos}
                       </span>
                     )}
                     {/* Active dot */}
